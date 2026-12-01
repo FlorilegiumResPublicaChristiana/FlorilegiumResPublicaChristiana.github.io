@@ -11,10 +11,12 @@
 .c1 form label{display:block;margin:0 0 10px} .c1 input[type=text],.c1 input[type=email],.c1 input#name{display:block;width:100%;max-width:420px;padding:8px 10px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit}
 .c1 .opt{display:flex;gap:8px;align-items:baseline;margin:2px 0;cursor:pointer}
 .c1 .q{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 10px} .c1 .q legend{padding:0 4px}
-.c1 .q.right{border-color:#2f8a5b} .c1 .q.wrong{border-color:#b5651d} .fb{font-size:14px;margin:6px 0 0}
+.c1 .q.right{border-color:#2f8a5b;background:rgba(47,138,91,.12)} .c1 .q.wrong{border-color:#c0392b;border-width:2px;background:rgba(192,57,43,.14)}
+.c1 .q.wrong legend::before{content:'✗ ';color:#c0392b;font-weight:700} .c1 .q.right legend::before{content:'✓ ';color:#2f8a5b;font-weight:700}
+.c1 .opt.bad{background:rgba(192,57,43,.25);border-radius:4px;font-weight:600} .c1 .opt.good{background:rgba(47,138,91,.25);border-radius:4px;font-weight:600} .fb{font-size:14px;margin:6px 0 0}
 .c1 blockquote{margin:14px 0;border-left:3px solid var(--accent);padding:6px 14px;background:var(--bg);border-radius:0 6px 6px 0} .c1 blockquote p{margin:2px 0} .c1 blockquote p[lang=la]{font-style:italic} .c1 blockquote footer{font-size:13px;color:var(--muted);margin:4px 0 0;border:0;padding:0}
 button.btn{border:0;font:inherit;cursor:pointer} button.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-.nav{display:flex;justify-content:space-between;margin:12px 0}
+.nav{display:flex;justify-content:space-between;margin:12px 0} .c1 [hidden]{display:none!important}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px} .tab{font:inherit;font-size:14px;padding:6px 14px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer} .tab.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .latin{font-size:16.5px;line-height:1.9} .w{cursor:pointer;border-radius:3px} .w:hover,.w.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .g-concept{border-bottom:2px solid var(--accent)} .g-person{border-bottom:2px dotted #2f6fb5} .g-place{border-bottom:2px dashed #2f8a5b}
@@ -66,13 +68,13 @@ button.btn{border:0;font:inherit;cursor:pointer} button.btn.alt{background:trans
     $$('.q',b.parentNode).forEach(function(q){
       var c=$('input:checked',q), fb=$('.fb',q); fb.hidden=false; q.classList.remove('right','wrong');
       if(!c){fb.textContent='Choose an answer.'; return}
-      var ok=c.value===q.dataset.a; q.classList.add(ok?'right':'wrong'); fb.textContent=(ok?'Right. ':'Not quite. Try again. ')+(ok?q.dataset.why:'');
+      var ok=c.value===q.dataset.a; q.classList.add(ok?'right':'wrong'); $$('.opt',q).forEach(function(o){o.classList.remove('bad','good')}); c.closest('.opt').classList.add(ok?'good':'bad'); fb.textContent=(ok?'Right. ':'Not quite. Try again. ')+(ok?q.dataset.why:'');
     });
   }});
   function result(res){
     $$('#quiz .q').forEach(function(q,i){
       var r=res.marks[i], fb=$('.fb',q), c=$('input[value="'+S.answers[i]+'"]',q); if(c) c.checked=true;
-      q.classList.add(r.right?'right':'wrong'); fb.hidden=false; fb.innerHTML=(r.right?'Right. ':'Not right. The answer: <b>'+r.answer+'</b>. ')+r.why;
+      q.classList.add(r.right?'right':'wrong'); fb.hidden=false; if(c) c.closest('.opt').classList.add(r.right?'good':'bad'); $$('.opt',q).forEach(function(o){if(!r.right&&o.textContent.trim()===r.answer) o.classList.add('good')}); fb.innerHTML=(r.right?'Right. ':'Not right. The answer: <b>'+r.answer+'</b>. ')+r.why;
       $$('input',q).forEach(function(x){x.disabled=true});
     });
     $('#quiz button').hidden=true; $('#status').textContent=''; $('#result').hidden=false;
